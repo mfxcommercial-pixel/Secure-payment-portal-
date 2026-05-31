@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Payment Portal</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f5f7fa;color:#1e293b;line-height:1.6}
+.container{max-width:1200px;margin:0 auto;padding:20px}
+.header{background:linear-gradient(135deg,#1e3a5f,#2a5298);color:#fff;padding:30px 0;text-align:center}
+.header h1{font-size:2.2rem;margin-bottom:10px}
+.header p{max-width:700px;margin:0 auto;opacity:.9}
+.security-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);padding:8px 16px;border-radius:20px;margin-top:15px;font-size:.85rem}
+.nav{background:#fff;padding:12px 0;box-shadow:0 2px 4px rgba(0,0,0,.05);position:sticky;top:0;z-index:100}
+.nav-content{display:flex;justify-content:space-between;align-items:center;max-width:1200px;margin:0 auto;padding:0 20px}
+.nav-logo{font-weight:700;color:#1e3a5f;font-size:1.2rem}
+.nav-links{display:flex;gap:20px}
+.nav-links a{color:#555;text-decoration:none;font-weight:500;font-size:.9rem}
+.nav-links a:hover{color:#2a5298}
+.admin-link{background:#dc2626;color:#fff!important;padding:6px 14px;border-radius:4px;font-size:.85rem!important}
+.card{background:#fff;border-radius:12px;padding:25px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.05);border:1px solid #e2e8f0}
+.card-title{font-size:1.3rem;color:#1e3a5f;margin-bottom:15px;padding-bottom:10px;border-bottom:2px solid #f1f5f9}
+.form-group{margin-bottom:15px}
+.form-group label{display:block;margin-bottom:6px;font-weight:600;font-size:.9rem;color:#334155}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:8px;font-size:1rem;font-family:inherit;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:#2a5298}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:768px){.form-row{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;background:linear-gradient(135deg,#1e3a5f,#2a5298);color:#fff;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;transition:transform .2s;width:100%;margin-top:10px}
+.btn:hover{transform:translateY(-2px)}
+.payment-methods{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:15px}
+.payment-method{border:2px solid #e2e8f0;border-radius:10px;padding:15px;text-align:center;cursor:pointer;transition:all .2s;background:#fff;position:relative}
+.payment-method:hover{border-color:#2a5298;transform:translateY(-2px)}
+.payment-method.selected{border-color:#2a5298;background:#f0f7ff;box-shadow:0 0 0 3px rgba(42,82,152,.1)}
+.payment-method.selected::after{content:"✓";position:absolute;top:5px;right:5px;width:20px;height:20px;background:#10b981;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700}
+.method-icon{font-size:1.8rem;margin-bottom:6px}
+.method-name{font-weight:600;font-size:.85rem}
+.timer-box{background:linear-gradient(135deg,#fef3c7,#fef9c3);border:2px solid #f59e0b;border-radius:10px;padding:15px;text-align:center;margin:15px 0}
+.timer-display{font-size:2.5rem;font-weight:700;color:#d97706;font-family:monospace;letter-spacing:3px}
+.instructions-box{background:#f8fafc;border-left:4px solid #2a5298;padding:15px;border-radius:0 8px 8px 0;margin:15px 0}
+.instruction-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:.9rem}
+.instruction-item:last-child{border-bottom:none}
+.instruction-label{font-weight:600;color:#64748b}
+.instruction-value{font-weight:600;color:#1e293b}
+.upload-zone{border:2px dashed #cbd5e1;border-radius:10px;padding:30px;text-align:center;background:#fafbfc;cursor:pointer;transition:all .2s}
+.upload-zone:hover{border-color:#2a5298;background:#f0f7ff}
+.file-preview{display:flex;align-items:center;gap:10px;padding:10px;background:#f0f7ff;border-radius:6px;margin-top:10px}
+.status-message{display:none;padding:15px;border-radius:8px;margin:15px 0;background:#d1fae5;border:1px solid #a7f3d0;color:#065f46}
+.status-message.show{display:block}
+.footer{background:#0f172a;color:#cbd5e1;padding:40px 0;margin-top:40px}
+.footer-content{max-width:1200px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:30px}
+.footer-section h4{color:#fff;margin-bottom:12px}
+.footer-section a{color:#94a3b8;text-decoration:none;display:block;margin-bottom:6px;font-size:.9rem}
+.footer-section a:hover{color:#fff}
+.footer-bottom{text-align:center;padding:20px;border-top:1px solid rgba(255,255,255,.1);margin-top:30px;color:#64748b;font-size:.85rem}
+.hidden{display:none!important}
+.text-center{text-align:center}
+.quick-contact{background:#1e3a5f;color:#fff;padding:12px 0}
+.quick-contact-grid{display:flex;justify-content:center;gap:30px;flex-wrap:wrap;max-width:1200px;margin:0 auto;padding:0 20px}
+.quick-contact-item{display:flex;align-items:center;gap:8px;font-size:.9rem}
+.toast-container{position:fixed;top:20px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:10px}
+.toast{padding:12px 16px;border-radius:8px;background:#fff;box-shadow:0 10px 15px rgba(0,0,0,.1);border-left:4px solid;display:flex;align-items:center;gap:10px;animation:slideIn .3s ease}
+.toast.success{border-left-color:#10b981}
+.toast.error{border-left-color:#ef4444}
+@keyframes slideIn{from{opacity:0;transform:translateX(100px)}to{opacity:1;transform:translateX(0)}}
+</style>
+</head>
+<body>
+
+<div class="header">
+<div class="container">
+<h1>Secure Payment Portal</h1>
+<p>Welcome to our secure payment portal. All information is protected using industry-standard security measures.</p>
+<div class="security-badge">✓ 256-bit SSL Encryption | PCI DSS Compliant</div>
+</div>
+</div>
+
+<div class="nav">
+<div class="nav-content">
+<div class="nav-logo">SecurePay</div>
+<div class="nav-links">
+<a href="javascript:void(0)" onclick="showSection('payment'); return false;">Payment</a>
+<a href="javascript:void(0)" onclick="showSection('corporate'); return false;">Corporate</a>
+<a href="javascript:void(0)" onclick="showSection('reviews'); return false;">Reviews</a>
+<a href="javascript:void(0)" onclick="showSection('support'); return false;">Support</a>
+<a href="javascript:void(0)" onclick="showSection('admin'); return false;" class="admin-link">Admin</a>
+</div>
+</div>
+</div>
+
+<div class="container">
+
+<div id="payment-section">
+<div class="card">
+<h2 class="card-title">Payment Details</h2>
+<form id="paymentForm" onsubmit="return false">
+<div class="form-row">
+<div class="form-group"><label>Full Name *</label><input type="text" id="fullName" placeholder="Enter your full name" required></div>
+<div class="form-group"><label>Email *</label><input type="email" id="email" placeholder="your@email.com" required></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>Phone *</label><input type="tel" id="phone" placeholder="+1 (548) 297-3577" required></div>
+<div class="form-group"><label>Amount (USD) *</label><input type="number" id="amount" min="0.01" step="0.01" placeholder="0.00" required></div>
+</div>
+<div class="form-group">
+<label>Payment Method *</label>
+<div class="payment-methods" id="paymentMethods">
+<div class="payment-method" data-method="cash" onclick="selectMethod(this)"><div class="method-icon">💵</div><div class="method-name">Cash Deposit</div></div>
+<div class="payment-method" data-method="bank" onclick="selectMethod(this)"><div class="method-icon">🏦</div><div class="method-name">Bank Transfer</div></div>
+<div class="payment-method" data-method="crypto" onclick="selectMethod(this)"><div class="method-icon">₿</div><div class="method-name">Cryptocurrency</div></div>
+<div class="payment-method" data-method="paypal" onclick="selectMethod(this)"><div class="method-icon">🅿️</div><div class="method-name">PayPal</div></div>
+<div class="payment-method" data-method="skrill" onclick="selectMethod(this)"><div class="method-icon">💳</div><div class="method-name">Skrill</div></div>
+<div class="payment-method" data-method="western" onclick="selectMethod(this)"><div class="method-icon">🌐</div><div class="method-name">Western Union</div></div>
+<div class="payment-method" data-method="giftcard" onclick="selectMethod(this)"><div class="method-icon">🎁</div><div class="method-name">Gift Cards</div></div>
+<div class="payment-method" data-method="other" onclick="selectMethod(this)"><div class="method-icon">🔧</div><div class="method-name">Other</div></div>
+</div>
+<input type="hidden" id="selectedMethod">
+</div>
+<div class="form-group hidden" id="otherField">
+<label>Describe Your Method</label>
+<textarea id="otherMethod" rows="3" placeholder="Describe your payment method..."></textarea>
+</div>
+<div class="form-group hidden" id="countryField">
+<label>Country *</label>
+<select id="country" onchange="showInstructions()">
+<option value="">-- Select --</option>
+<option value="botswana">Botswana</option>
+<option value="zambia">Zambia</option>
+<option value="southafrica">South Africa</option>
+<option value="usa">United States</option>
+<option value="indonesia">Indonesia</option>
+<option value="malaysia">Malaysia</option>
+</select>
+</div>
+<button class="btn" onclick="continuePayment()">Continue</button>
+</form>
+</div>
+
+<div class="card hidden" id="instructionsCard">
+<h2 class="card-title">Payment Instructions</h2>
+<div class="timer-box"><div class="timer-display" id="timer">30:00</div><div style="font-size:.85rem;color:#92400e">Complete payment within this time</div></div>
+<div class="instructions-box" id="instructionsBox"></div>
+<div class="form-group">
+<label>Upload Proof of Payment</label>
+<p style="font-size:.85rem;color:#64748b;margin-bottom:10px">Please upload your proof for verification</p>
+<div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+<div style="font-size:2rem;margin-bottom:8px">📎</div>
+<div>Click to upload file</div>
+<div style="font-size:.8rem;color:#94a3b8;margin-top:5px">JPG, PNG, PDF (max 10MB)</div>
+</div>
+<input type="file" id="fileInput" accept="image/*,.pdf" style="display:none" onchange="handleFile(this)">
+<div id="filePreview"></div>
+</div>
+<div class="status-message" id="verifyStatus">
+<strong>✓ Proof received!</strong> Your submission is under review. You will be notified once verified.
+</div>
+<button class="btn" style="background:linear-gradient(135deg,#059669,#10b981)" onclick="submitProof()">Submit Payment Confirmation</button>
+</div>
+</div>
+
+<div id="corporate-section" class="hidden">
+<div class="card"><h2 class="card-title">Corporate Information</h2>
+<div class="form-row">
+<div class="card" style="margin-bottom:0"><h3 style="color:#1e3a5f;margin-bottom:10px">Headquarters</h3><p><strong>131 Clarendon Street</strong><br>Boston, MA 02116<br>United States</p></div>
+<div class="card" style="margin-bottom:0"><h3 style="color:#1e3a5f;margin-bottom:10px">Company Profile</h3><p><strong>Industry:</strong> Banking<br><strong>Size:</strong> 1,001-5,000 Employees<br><strong>Type:</strong> Public Company</p></div>
+</div>
+<div class="card" style="margin-top:15px"><h3 style="color:#1e3a5f;margin-bottom:10px">Services</h3><p>✓ Commercial Banking | ✓ Business Banking | ✓ Personal Banking | ✓ Investing & Wealth Management | ✓ Private Banking</p></div>
+</div>
+</div>
+
+<div id="reviews-section" class="hidden">
+<div class="card"><h2 class="card-title">Customer Reviews</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:15px">
+<div class="card" style="margin-bottom:0"><div style="color:#f59e0b;margin-bottom:8px">★★★★★</div><p style="font-style:italic;color:#475569;margin-bottom:10px">The secure payment portal made my international transfer incredibly smooth.</p><div style="display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1e3a5f,#2a5298);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">SM</div><div><strong>Sarah Mitchell</strong><div style="font-size:.8rem;color:#64748b">Business Owner, Boston</div></div></div></div>
+<div class="card" style="margin-bottom:0"><div style="color:#f59e0b;margin-bottom:8px">★★★★★</div><p style="font-style:italic;color:#475569;margin-bottom:10px">Excellent support team. Resolved my issue within minutes via WhatsApp.</p><div style="display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1e3a5f,#2a5298);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">JD</div><div><strong>James Davidson</strong><div style="font-size:.8rem;color:#64748b">Investor, London</div></div></div></div>
+<div class="card" style="margin-bottom:0"><div style="color:#f59e0b;margin-bottom:8px">★★★★★</div><p style="font-style:italic;color:#475569;margin-bottom:10px">Outstanding service for cross-border payments. Instructions are clear.</p><div style="display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1e3a5f,#2a5298);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">CN</div><div><strong>Charles Nkosi</strong><div style="font-size:.8rem;color:#64748b">Importer, Johannesburg</div></div></div></div>
+</div>
+</div>
+</div>
+
+<div id="support-section" class="hidden">
+<div class="card"><h2 class="card-title">Customer Support</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px;margin-bottom:20px">
+<div class="card" style="text-align:center;margin-bottom:0"><div style="font-size:2rem;margin-bottom:10px">📱</div><h3>Mobile</h3><p><a href="tel:+15482973577" style="color:#2a5298;font-weight:600">+1 (548) 297-3577</a></p></div>
+<div class="card" style="text-align:center;margin-bottom:0"><div style="font-size:2rem;margin-bottom:10px">💬</div><h3>WhatsApp</h3><p><a href="https://wa.me/15482973577" style="color:#2a5298;font-weight:600">+1 (548) 297-3577</a></p></div>
+<div class="card" style="text-align:center;margin-bottom:0"><div style="font-size:2rem;margin-bottom:10px">✈️</div><h3>Telegram</h3><p><a href="https://t.me/AgentPaulHenderson" style="color:#2a5298;font-weight:600">@AgentPaulHenderson</a></p></div>
+</div>
+<div class="card">
+<h3 style="margin-bottom:15px">Send Message</h3>
+<div class="form-row">
+<div class="form-group"><label>Name</label><input type="text" id="supportName" placeholder="Your name"></div>
+<div class="form-group"><label>Email</label><input type="email" id="supportEmail" placeholder="your@email.com"></div>
+</div>
+<div class="form-group"><label>Message</label><textarea id="supportMessage" rows="4" placeholder="How can we help?"></textarea></div>
+<button class="btn" onclick="sendSupport()">Send Message</button>
+<div class="status-message" id="supportStatus" style="margin-top:15px"><strong>✓ Message sent!</strong> We will respond within 24 hours.</div>
+</div>
+</div>
+</div>
+
+<div id="admin-section" class="hidden">
+<div id="admin-login">
+<div class="card" style="max-width:400px;margin:40px auto">
+<h2 class="card-title text-center">Admin Login</h2>
+<p class="text-center" style="color:#64748b;margin-bottom:20px;font-size:.9rem">Secure access for authorized personnel</p>
+<div class="form-group"><label>Username</label><input type="text" id="adminUser" value="admin"></div>
+<div class="form-group"><label>Password</label><input type="password" id="adminPass" value="admin123"></div>
+<button class="btn" onclick="adminLogin()">Login</button>
+<div id="loginError" style="color:#dc2626;margin-top:10px;font-size:.9rem;display:none">Invalid credentials</div>
+</div>
+</div>
+<div id="admin-dashboard" class="hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+<h2 style="color:#1e3a5f">Admin Dashboard</h2>
+<button class="btn" style="width:auto;padding:8px 16px;font-size:.9rem;background:#64748b" onclick="adminLogout()">Logout</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin-bottom:20px">
+<div class="card" style="text-align:center;margin-bottom:0"><div style="font-size:2rem;font-weight:700;color:#1e3a5f" id="statTotal">0</div><div style="color:#64748b;font-size:.9rem">Total</div></div>
+<div class="card" style="text-align:center;margin-bottom:0"><div style="font-size:2rem;font-weight:700;color:#d97706" id="statPending">0</div><div style="color:#64748b;font-size:.9rem">Pending</div></div>
+<div class="card" style="text-align:center;margin-bottom:0"><div style="font-size:2rem;font-weight:700;color:#059669" id="statVerified">0</div><div style="color:#64748b;font-size:.9rem">Verified</div></div>
+<div class="card" style="text-align:center;margin-bottom:0"><div style="font-size:2rem;font-weight:700;color:#dc2626" id="statRejected">0</div><div style="color:#64748b;font-size:.9rem">Rejected</div></div>
+</div>
+<div class="card"><h3 class="card-title">Payment Submissions</h3>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:.9rem">
+<thead><tr style="background:#f8fafc"><th style="padding:10px;text-align:left;border-bottom:2px solid #e2e8f0">ID</th><th style="padding:10px;text-align:left;border-bottom:2px solid #e2e8f0">Customer</th><th style="padding:10px;text-align:left;border-bottom:2px solid #e2e8f0">Amount</th><th style="padding:10px;text-align:left;border-bottom:2px solid #e2e8f0">Status</th><th style="padding:10px;text-align:left;border-bottom:2px solid #e2e8f0">Actions</th></tr></thead>
+<tbody id="submissionsTable"></tbody>
+</table>
+</div>
+<div id="noSubmissions" style="text-align:center;padding:30px;color:#94a3b8">No submissions yet</div>
+</div>
+<div class="card"><h3 class="card-title">Payment Instructions</h3>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:.9rem">
+<thead><tr style="background:#f8fafc"><th style="padding:10px;text-align:left;border-bottom:2px solid #e2e8f0">Country</th><th style="padding:10px;text-align:left;border-bottom:2px solid #e2e8f0">Method</th><th style="padding:10px;text-align:left;border-bottom:2px solid #e2e8f0">Bank</th><th style="padding:10px;text-align:left;border-bottom:2px solid #e2e8f0">Account</th></tr></thead>
+<tbody id="instructionsTable"></tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+
+<div class="quick-contact">
+<div class="quick-contact-grid">
+<a href="tel:+15482973577" class="quick-contact-item">📞 +1 (548) 297-3577</a>
+<a href="https://wa.me/15482973577" class="quick-contact-item">💬 WhatsApp</a>
+<a href="https://t.me/AgentPaulHenderson" class="quick-contact-item">✈️ Telegram</a>
+</div>
+</div>
+
+<div class="footer">
+<div class="footer-content">
+<div class="footer-section"><h4>SecurePay</h4><p style="font-size:.9rem;color:#94a3b8">Your trusted partner for secure international transactions.</p></div>
+<div class="footer-section"><h4>Quick Links</h4><a href="#" onclick="showSection('payment')">Make Payment</a><a href="#" onclick="showSection('corporate')">Corporate</a><a href="#" onclick="showSection('reviews')">Reviews</a><a href="#" onclick="showSection('support')">Support</a></div>
+<div class="footer-section"><h4>Legal</h4><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Security Policy</a></div>
+<div class="footer-section"><h4>Contact</h4><p style="font-size:.9rem;color:#94a3b8">131 Clarendon Street<br>Boston, MA 02116<br>+1 (548) 297-3577</p></div>
+</div>
+<div class="footer-bottom"><p>© 2026 Secure Payment Portal. All rights reserved. | PCI DSS Compliant | 256-bit SSL</p></div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const DB={submissions:JSON.parse(localStorage.getItem('submissions')||'[]'),inquiries:JSON.parse(localStorage.getItem('inquiries')||'[]'),instructions:JSON.parse(localStorage.getItem('instructions')||JSON.stringify({indonesia:{bank:{bank:'Bank Central Asia (BCA)',account:'1234567890',accountName:'PT Secure Payment Portal',notes:'Include name in transfer'}},zambia:{bank:{bank:'Zambia National Commercial Bank',account:'ZM0011223344',accountName:'Secure Payment Portal Ltd',notes:'Swift: ZNCOZMLU'}},botswana:{bank:{bank:'First National Bank Botswana',account:'BW5566778899',accountName:'Secure Payment Portal',notes:'Branch: 280467'}},southafrica:{bank:{bank:'First National Bank',account:'SA1122334455',accountName:'Secure Payment Portal SA',notes:'Branch: 250655'}},usa:{bank:{bank:'JPMorgan Chase',account:'US9988776655',accountName:'Secure Payment Portal Inc',notes:'Routing: 021000021'}},malaysia:{bank:{bank:'Maybank',account:'MY5544332211',accountName:'Secure Payment Portal Sdn Bhd',notes:'Swift: MBBEMYKL'}}})});
+let selectedMethod='',selectedCountry='',timerInterval=null,uploadedFile=null;
+
+function showSection(name){
+// Hide all sections first
+var sections = document.querySelectorAll('[id$="-section"]');
+for(var i=0; i<sections.length; i++){
+    sections[i].classList.add('hidden');
+}
+// Show the requested section
+var target = document.getElementById(name+'-section');
+if(target){
+    target.classList.remove('hidden');
+}
+// Handle admin section specially
+if(name==='admin'){
+    var adminLogin = document.getElementById('admin-login');
+    var adminDashboard = document.getElementById('admin-dashboard');
+    if(adminLogin) adminLogin.classList.remove('hidden');
+    if(adminDashboard) adminDashboard.classList.add('hidden');
+}
+// Scroll to top
+window.scrollTo(0,0);
+return false;
+}
+
+function selectMethod(el){
+document.querySelectorAll('.payment-method').forEach(m=>m.classList.remove('selected'));
+el.classList.add('selected');selectedMethod=el.dataset.method;
+document.getElementById('selectedMethod').value=selectedMethod;
+document.getElementById('otherField').classList.toggle('hidden',selectedMethod!=='other');
+document.getElementById('countryField').classList.remove('hidden');
+}
+
+function continuePayment(){
+const f=document.getElementById('paymentForm');
+if(!f.checkValidity()){f.reportValidity();return;}
+selectedCountry=document.getElementById('country').value;
+if(!selectedCountry){alert('Select a country');return;}
+document.getElementById('instructionsCard').classList.remove('hidden');
+document.getElementById('instructionsCard').scrollIntoView({behavior:'smooth'});
+loadInstructions();startTimer();
+}
+
+function loadInstructions(){
+const data=DB.instructions[selectedCountry]?.bank;
+const countries={botswana:'Botswana',zambia:'Zambia',southafrica:'South Africa',usa:'United States',indonesia:'Indonesia',malaysia:'Malaysia'};
+const methods={cash:'Cash Deposit',bank:'Bank Transfer',crypto:'Cryptocurrency',paypal:'PayPal',skrill:'Skrill',western:'Western Union',giftcard:'Gift Cards',other:'Other'};
+let html='<h4 style="color:#1e3a5f;margin-bottom:10px">'+countries[selectedCountry]+' - '+methods[selectedMethod]+'</h4>';
+if(data){
+html+='<div class="instruction-item"><span class="instruction-label">Bank:</span><span class="instruction-value">'+data.bank+'</span></div>';
+html+='<div class="instruction-item"><span class="instruction-label">Account:</span><span class="instruction-value">'+data.account+'</span></div>';
+html+='<div class="instruction-item"><span class="instruction-label">Name:</span><span class="instruction-value">'+data.accountName+'</span></div>';
+if(data.notes)html+='<div class="instruction-item"><span class="instruction-label">Notes:</span><span class="instruction-value">'+data.notes+'</span></div>';
+}
+document.getElementById('instructionsBox').innerHTML=html;
+}
+
+function startTimer(){
+let m=30,s=0;
+if(timerInterval)clearInterval(timerInterval);
+const d=document.getElementById('timer');
+timerInterval=setInterval(()=>{
+if(s===0){if(m===0){clearInterval(timerInterval);d.textContent='EXPIRED';d.style.color='#dc2626';return;}m--;s=59;}else s--;
+d.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+},1000);
+}
+
+function handleFile(input){
+const file=input.files[0];if(!file)return;
+if(!['image/jpeg','image/png','image/gif','application/pdf'].includes(file.type)){alert('Only JPG, PNG, PDF allowed');return;}
+if(file.size>10*1024*1024){alert('Max 10MB');return;}
+uploadedFile=file;
+document.getElementById('filePreview').innerHTML='<div class="file-preview"><span>📄</span><div><strong>'+file.name+'</strong><div style="font-size:.8rem;color:#64748b">'+(file.size/1024).toFixed(1)+' KB</div></div><span onclick="removeFile()" style="cursor:pointer;color:#dc2626">✕</span></div>';
+}
+function removeFile(){uploadedFile=null;document.getElementById('filePreview').innerHTML='';document.getElementById('fileInput').value='';}
+
+function submitProof(){
+if(!uploadedFile){alert('Upload proof first');return;}
+const sub={id:'SUB-'+Date.now(),fullName:document.getElementById('fullName').value,email:document.getElementById('email').value,amount:document.getElementById('amount').value,method:selectedMethod,country:selectedCountry,status:'pending',date:new Date().toISOString(),file:{name:uploadedFile.name,size:uploadedFile.size}};
+DB.submissions.push(sub);localStorage.setItem('submissions',JSON.stringify(DB.submissions));
+document.getElementById('verifyStatus').classList.add('show');
+showToast('success','Submitted!','Payment proof received and under review.');
+updateAdminStats();
+}
+
+function sendSupport(){
+const name=document.getElementById('supportName').value;
+const email=document.getElementById('supportEmail').value;
+const msg=document.getElementById('supportMessage').value;
+if(!name||!email||!msg){alert('Fill all fields');return;}
+DB.inquiries.push({id:'INQ-'+Date.now(),name,email,message:msg,date:new Date().toISOString()});
+localStorage.setItem('inquiries',JSON.stringify(DB.inquiries));
+document.getElementById('supportStatus').classList.add('show');
+showToast('success','Message Sent','We will respond within 24 hours.');
+}
+
+function adminLogin(){
+const u=document.getElementById('adminUser').value;
+const p=document.getElementById('adminPass').value;
+if(u==='admin'&&p==='admin123'){
+document.getElementById('admin-login').classList.add('hidden');
+document.getElementById('admin-dashboard').classList.remove('hidden');
+renderSubmissions();renderInstructions();updateAdminStats();
+}else{document.getElementById('loginError').style.display='block';}
+}
+function adminLogout(){
+document.getElementById('admin-login').classList.remove('hidden');
+document.getElementById('admin-dashboard').classList.add('hidden');
+}
+
+function renderSubmissions(){
+const tbody=document.getElementById('submissionsTable');
+const noData=document.getElementById('noSubmissions');
+if(DB.submissions.length===0){tbody.innerHTML='';noData.style.display='block';return;}
+noData.style.display='none';
+const methods={cash:'Cash',bank:'Bank',crypto:'Crypto',paypal:'PayPal',skrill:'Skrill',western:'W.U.',giftcard:'Gift',other:'Other'};
+const countries={botswana:'Botswana',zambia:'Zambia',southafrica:'South Africa',usa:'USA',indonesia:'Indonesia',malaysia:'Malaysia'};
+tbody.innerHTML=DB.submissions.map(sub=>'<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:10px;font-family:monospace;font-size:.8rem">'+sub.id+'</td><td style="padding:10px"><strong>'+sub.fullName+'</strong><br><span style="font-size:.8rem;color:#64748b">'+sub.email+'</span></td><td style="padding:10px"><strong>$'+sub.amount+'</strong></td><td style="padding:10px"><span style="display:inline-block;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:600;background:'+(sub.status==='pending'?'#fef3c7;color:#92400e':sub.status==='verified'?'#d1fae5;color:#065f46':'#fee2e2;color:#991b1b')+'">'+sub.status.toUpperCase()+'</span></td><td style="padding:10px">'+(sub.status==='pending'?'<button onclick="updateStatus(''+sub.id+'','verified')" style="padding:4px 8px;background:#d1fae5;color:#065f46;border:none;border-radius:4px;cursor:pointer;font-size:.75rem;margin-right:4px">Verify</button><button onclick="updateStatus(''+sub.id+'','rejected')" style="padding:4px 8px;background:#fee2e2;color:#991b1b;border:none;border-radius:4px;cursor:pointer;font-size:.75rem">Reject</button>':'-')+'</td></tr>').join('');
+}
+
+function renderInstructions(){
+const tbody=document.getElementById('instructionsTable');
+const countries={botswana:'Botswana',zambia:'Zambia',southafrica:'South Africa',usa:'USA',indonesia:'Indonesia',malaysia:'Malaysia'};
+let html='';
+for(const [country,methods] of Object.entries(DB.instructions)){
+for(const [method,data] of Object.entries(methods)){
+html+='<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:10px">'+countries[country]+'</td><td style="padding:10px;text-transform:uppercase;font-size:.8rem">'+method+'</td><td style="padding:10px">'+data.bank+'</td><td style="padding:10px;font-family:monospace;font-size:.85rem">'+data.account+'</td></tr>';
+}
+}
+tbody.innerHTML=html;
+}
+
+function updateStatus(id,status){
+const sub=DB.submissions.find(s=>s.id===id);
+if(sub){sub.status=status;localStorage.setItem('submissions',JSON.stringify(DB.submissions));renderSubmissions();updateAdminStats();}
+}
+
+function updateAdminStats(){
+document.getElementById('statTotal').textContent=DB.submissions.length;
+document.getElementById('statPending').textContent=DB.submissions.filter(s=>s.status==='pending').length;
+document.getElementById('statVerified').textContent=DB.submissions.filter(s=>s.status==='verified').length;
+document.getElementById('statRejected').textContent=DB.submissions.filter(s=>s.status==='rejected').length;
+}
+
+function showToast(type,title,msg){
+const container=document.getElementById('toastContainer');
+const toast=document.createElement('div');
+toast.className='toast '+type;
+toast.innerHTML='<div><strong>'+title+'</strong><br><span style="font-size:.85rem">'+msg+'</span></div><span onclick="this.parentElement.remove()" style="cursor:pointer">✕</span>';
+container.appendChild(toast);
+setTimeout(()=>toast.remove(),5000);
+}
+</script>
+</body>
+</html>
